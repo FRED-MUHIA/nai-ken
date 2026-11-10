@@ -85,12 +85,16 @@ DB_USERNAME=cpaneluser_dbuser
 DB_PASSWORD=your_database_password
 
 php artisan config:clear
+php artisan route:clear
 php artisan migrate --seed
 ```
 
 If you see a `forge@localhost` error, Laravel is still missing the live MySQL
 credentials or is using a stale cached config. Recheck `.env`, then run
 `php artisan config:clear`.
+
+After deploying route changes, run `php artisan route:clear` so Laravel does not
+keep using a cached route table that omits newly added routes.
 
 4. Build assets and serve
 
