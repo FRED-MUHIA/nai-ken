@@ -59,7 +59,20 @@
             {{ $selectedCategory?->name ?? 'All Products' }}
         </h2>
         @if($selectedCategory?->description)
-            <p class="mt-1 text-sm text-slate-600">{{ $selectedCategory->description }}</p>
+            @php
+                $categoryDescriptionSentences = preg_split('/(?<=[.!?])\s+/u', trim($selectedCategory->description), -1, PREG_SPLIT_NO_EMPTY);
+                $categoryDescriptionPreview = array_slice($categoryDescriptionSentences, 0, 3);
+                $categoryDescriptionRemainder = array_slice($categoryDescriptionSentences, 3);
+            @endphp
+            <p class="mt-1 text-sm text-slate-600">
+                {{ implode(' ', $categoryDescriptionPreview) }}
+                @if(count($categoryDescriptionRemainder))
+                    <details class="inline">
+                        <summary class="inline cursor-pointer list-none font-semibold text-slate-700 hover:underline">Read more...</summary>
+                        <span> {{ implode(' ', $categoryDescriptionRemainder) }}</span>
+                    </details>
+                @endif
+            </p>
         @endif
     </div>
 
