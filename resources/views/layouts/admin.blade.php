@@ -29,6 +29,7 @@
         ['label' => 'Blog Posts', 'route' => 'admin.blog-posts.index', 'active' => request()->routeIs('admin.blog-posts.*')],
         ['label' => 'Page Builder', 'route' => 'admin.page-builder.index', 'active' => request()->routeIs('admin.page-builder.*')],
         ['label' => 'Header, Footer & Menus', 'route' => 'admin.site-settings.edit', 'active' => request()->routeIs('admin.site-settings.*')],
+        ['label' => 'Google Merchant', 'route' => 'admin.google-merchant.edit', 'active' => request()->routeIs('admin.google-merchant.*')],
     ];
 @endphp
 <div class="min-h-screen">

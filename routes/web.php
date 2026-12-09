@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\PageBuilderController as AdminPageBuilderControll
 use App\Http\Controllers\Admin\ProductFormTemplateController as AdminProductFormTemplateController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\SiteSettingController as AdminSiteSettingController;
+use App\Http\Controllers\Admin\GoogleMerchantController as AdminGoogleMerchantController;
 use App\Http\Controllers\ArtworkController;
 use App\Http\Controllers\BusinessStationeryRequestController;
 use App\Http\Controllers\CartController;
@@ -29,6 +30,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
+Route::get('/feeds/google-merchant.xml', [SeoController::class, 'googleMerchantFeed'])->name('feeds.google-merchant');
 
 Route::get('/storage/{path}', [PublicStorageController::class, 'show'])->where('path', '.*')->name('storage.public');
 
@@ -102,6 +104,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin', 'admin.reau
 
     Route::get('/site-settings', [AdminSiteSettingController::class, 'edit'])->name('site-settings.edit');
     Route::put('/site-settings', [AdminSiteSettingController::class, 'update'])->name('site-settings.update');
+
+    Route::get('/google-merchant', [AdminGoogleMerchantController::class, 'edit'])->name('google-merchant.edit');
+    Route::put('/google-merchant', [AdminGoogleMerchantController::class, 'update'])->name('google-merchant.update');
 
     Route::get('/media-library', [AdminMediaLibraryController::class, 'index'])->name('media-library.index');
     Route::post('/media-library', [AdminMediaLibraryController::class, 'store'])->name('media-library.store');

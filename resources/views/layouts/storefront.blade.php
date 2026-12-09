@@ -22,6 +22,9 @@
     <title>{{ $metaTitle }}</title>
     <meta name="description" content="{{ $metaDescription }}">
     <meta name="robots" content="{{ $metaRobots }}">
+    @if(filled($siteSettings->get('google_site_verification')))
+        <meta name="google-site-verification" content="{{ $siteSettings->get('google_site_verification') }}">
+    @endif
     @if(trim($__env->yieldContent('meta_keywords')) !== '')
         <meta name="keywords" content="{{ trim($__env->yieldContent('meta_keywords')) }}">
     @endif

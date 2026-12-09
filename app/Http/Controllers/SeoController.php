@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\BlogPost;
 use App\Models\CmsPage;
 use App\Models\Product;
+use App\Models\SiteSetting;
 use App\Support\DesignServicesContentDefaults;
 use App\Support\ProductTagCatalog;
 use Illuminate\Http\Response;
@@ -128,6 +129,65 @@ class SeoController extends Controller
         return response($content)
             ->header('Content-Type', 'text/plain; charset=UTF-8')
             ->header('Cache-Control', 'public, max-age=3600');
+    }
+
+    public function googleMerchantFeed(): Response
+    {
+        abort_unless(SiteSetting::valueOf('google_merchant_enabled', '1') === '1', 404);
+
+        $root = rtrim((string) config('seo.site_url'), '/');
+        $products = Product::query()
+            ->active()
+            ->whereNotNull('thumbnail')
+            ->with('category:id,name')
+            ->orderBy('id')
+            ->get()
+            ->map(function (Product $product) use ($root) {
+                $image = $product->thumbnail;
+                if ($image) {
+                    $parts = parse_url($image);
+                    $assetHost = strtolower((string) ($parts['host'] ?? ''));
+                    $appHost = strtolower((string) (parse_url((string) config('app.url'), PHP_URL_HOST) ?: ''));
+                    $isLocalAsset = in_array($assetHost, ['localhost', '127.0.0.1', '::1'], true)
+                        || ($appHost !== '' && $assetHost === $appHost && $assetHost !== strtolower((string) parse_url($root, PHP_URL_HOST)));
+
+                    if (! preg_match('/^https?:\/\//i', $image) || $isLocalAsset) {
+                        $imagePath = $parts['path'] ?? $image;
+                        $image = $root . '/' . ltrim($imagePath, '/');
+                        if (! empty($parts['query'])) {
+                            $image .= '?' . $parts['query'];
+                        }
+                    }
+                }
+
+                $description = strip_tags((string) ($product->short_description ?: $product->description ?: $product->name));
+                $description = html_entity_decode($description, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $description = preg_replace('/\s+/u', ' ', $description) ?: $product->name;
+                $description = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/u', '', $description) ?: $product->name;
+
+                return [
+                    'id' => $product->sku ?: (string) $product->id,
+                    'title' => $product->name,
+                    'description' => mb_substr(trim($description), 0, 5000),
+                    'link' => $root . route('products.show', $product, false),
+                    'image_link' => $image,
+                    'price' => number_format((float) $product->base_price, 2, '.', '') . ' ' . strtoupper(config('shop.currency', 'KES')),
+                    'availability' => 'in_stock',
+                    'condition' => 'new',
+                    'brand' => config('app.name', 'Nai Printers'),
+                    'product_type' => $product->category?->name,
+                    'identifier_exists' => 'no',
+                ];
+            })
+            ->filter(fn (array $product) => filled($product['image_link']))
+            ->values();
+
+        $content = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
+            . view('seo.google-merchant-feed', compact('products'))->render();
+
+        return response($content)
+            ->header('Content-Type', 'application/xml; charset=UTF-8')
+            ->header('Cache-Control', 'public, max-age=900');
     }
 
     private function entry(string $route, array $parameters = [], ?string $lastModified = null): array
